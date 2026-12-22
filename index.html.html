@@ -3,43 +3,44 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smart Rainwater Collector — IoT Control Center</title>
+  <title>Penampung Air Hujan Pintar</title>
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #070b14;
-      --surface: rgba(15, 23, 42, 0.72);
-      --surface-border: rgba(148, 163, 184, 0.14);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-glow: rgba(56, 189, 248, 0.25);
-      --green: #22c55e;
-      --amber: #f59e0b;
-      --red: #ef4444;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --blue: #0284c7;
+      --blue-soft: #e0f2fe;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: 'Plus Jakarta Sans', sans-serif;
       background-color: var(--bg);
-      background-image:
-        radial-gradient(circle at 15% 15%, rgba(14, 165, 233, 0.12), transparent 35%),
-        radial-gradient(circle at 85% 85%, rgba(34, 197, 94, 0.08), transparent 35%);
       color: var(--text);
       min-height: 100vh;
-      padding: 24px 16px 40px;
+      padding: 28px 16px 48px;
     }
 
     .container {
-      max-width: 1120px;
+      max-width: 1100px;
       margin: 0 auto;
     }
 
-    /* TOP BAR */
+    /* HEADER */
     header {
       display: flex;
       justify-content: space-between;
@@ -47,11 +48,11 @@
       flex-wrap: wrap;
       gap: 16px;
       margin-bottom: 24px;
-      padding: 18px 24px;
+      padding: 20px 26px;
       background: var(--surface);
-      border: 1px solid var(--surface-border);
-      border-radius: 18px;
-      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
     }
 
     .brand {
@@ -61,25 +62,26 @@
     }
 
     .brand-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 22px;
-      box-shadow: 0 0 20px var(--accent-glow);
+      font-size: 24px;
+      color: white;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25);
     }
 
     .brand h1 {
       font-size: 20px;
       font-weight: 800;
-      letter-spacing: -0.3px;
+      color: var(--text);
     }
 
     .brand p {
-      font-size: 12px;
+      font-size: 13px;
       color: var(--muted);
       margin-top: 2px;
     }
@@ -88,20 +90,18 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 14px;
+      padding: 8px 16px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
-      background: rgba(245, 158, 11, 0.12);
+      background: var(--amber-soft);
       color: var(--amber);
-      border: 1px solid rgba(245, 158, 11, 0.3);
       transition: 0.3s;
     }
 
     .status-pill.online {
-      background: rgba(34, 197, 94, 0.12);
+      background: var(--green-soft);
       color: var(--green);
-      border-color: rgba(34, 197, 94, 0.3);
     }
 
     .dot {
@@ -109,16 +109,15 @@
       height: 8px;
       border-radius: 50%;
       background: currentColor;
-      box-shadow: 0 0 10px currentColor;
-      animation: pulse 1.6s infinite;
+      animation: pulse 1.8s infinite;
     }
 
     @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.85); }
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
     }
 
-    /* BENTO GRID */
+    /* GRID */
     .bento {
       display: grid;
       grid-template-columns: 320px 1fr;
@@ -131,17 +130,15 @@
 
     .card {
       background: var(--surface);
-      border: 1px solid var(--surface-border);
+      border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 22px;
-      backdrop-filter: blur(12px);
+      padding: 24px;
+      box-shadow: var(--shadow);
     }
 
     .card-title {
-      font-size: 12px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
+      font-size: 13px;
+      font-weight: 700;
       color: var(--muted);
       margin-bottom: 14px;
       display: flex;
@@ -149,7 +146,7 @@
       align-items: center;
     }
 
-    /* VISUAL TANK */
+    /* TANGKI AIR */
     .tank-panel {
       display: flex;
       flex-direction: column;
@@ -160,14 +157,13 @@
 
     .tank-visual {
       position: relative;
-      width: 150px;
-      height: 220px;
-      border-radius: 20px 20px 28px 28px;
-      border: 3px solid rgba(148, 163, 184, 0.35);
-      background: rgba(2, 6, 23, 0.7);
+      width: 155px;
+      height: 230px;
+      border-radius: 22px 22px 30px 30px;
+      border: 3px solid #cbd5e1;
+      background: #f8fafc;
       overflow: hidden;
-      margin: 12px 0 18px;
-      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.6);
+      margin: 10px 0 18px;
     }
 
     .water {
@@ -176,9 +172,8 @@
       left: 0;
       width: 100%;
       height: 0%;
-      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 60%, #0369a1 100%);
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
       transition: height 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-      box-shadow: 0 0 25px rgba(56, 189, 248, 0.5);
     }
 
     .water::before {
@@ -188,7 +183,7 @@
       left: 0;
       width: 100%;
       height: 12px;
-      background: rgba(186, 230, 253, 0.6);
+      background: rgba(255, 255, 255, 0.45);
       border-radius: 50%;
     }
 
@@ -200,19 +195,26 @@
       align-items: center;
       justify-content: center;
       z-index: 2;
-      text-shadow: 0 2px 10px rgba(0,0,0,0.8);
     }
 
     .tank-pct-overlay .big {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 38px;
-      font-weight: 700;
+      font-size: 40px;
+      font-weight: 800;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.78);
+      padding: 4px 14px;
+      border-radius: 12px;
+      backdrop-filter: blur(4px);
     }
 
     .tank-pct-overlay .sub {
       font-size: 12px;
-      color: #e2e8f0;
-      margin-top: 2px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 6px;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 2px 10px;
+      border-radius: 999px;
     }
 
     .tank-meta {
@@ -220,30 +222,31 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-top: 8px;
     }
 
     .mini-stat {
-      background: rgba(2, 6, 23, 0.5);
-      border: 1px solid var(--surface-border);
+      background: #f8fafc;
+      border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px;
+      padding: 12px 10px;
     }
 
     .mini-stat span {
       display: block;
       font-size: 11px;
+      font-weight: 600;
       color: var(--muted);
     }
 
     .mini-stat strong {
-      font-family: 'JetBrains Mono', monospace;
       font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
       margin-top: 3px;
       display: block;
     }
 
-    /* RIGHT COLUMN */
+    /* RIGHT COL */
     .right-col {
       display: flex;
       flex-direction: column;
@@ -261,25 +264,32 @@
     }
 
     .metric-val {
-      font-size: 28px;
+      font-size: 26px;
       font-weight: 800;
-      letter-spacing: -0.5px;
       display: flex;
       align-items: center;
       gap: 10px;
     }
 
     .metric-sub {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
+      font-size: 13px;
       color: var(--muted);
-      margin-top: 8px;
+      margin-top: 6px;
+    }
+
+    .badge-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--muted);
     }
 
     .ok { color: var(--green); }
     .warn { color: var(--amber); }
     .danger { color: var(--red); }
-    .info { color: var(--accent); }
+    .info { color: var(--blue); }
 
     /* CONTROLS */
     .control-grid {
@@ -297,48 +307,45 @@
     }
 
     button {
-      font-family: 'Inter', sans-serif;
+      font-family: 'Plus Jakarta Sans', sans-serif;
       padding: 11px 20px;
       border-radius: 12px;
       font-size: 13px;
-      font-weight: 600;
-      border: 1px solid transparent;
+      font-weight: 700;
+      border: 1.5px solid transparent;
       cursor: pointer;
       transition: all 0.2s ease;
     }
 
     button:active:not(:disabled) { transform: scale(0.97); }
-    button:disabled { opacity: 0.35; cursor: not-allowed; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
 
     .btn-mode {
-      background: rgba(30, 41, 59, 0.9);
+      background: #f8fafc;
       color: var(--muted);
-      border-color: var(--surface-border);
+      border-color: var(--border);
     }
 
     .btn-mode.active-auto {
-      background: rgba(2, 132, 199, 0.2);
-      color: var(--accent);
-      border-color: var(--accent);
-      box-shadow: 0 0 16px var(--accent-glow);
+      background: var(--blue-soft);
+      color: var(--blue);
+      border-color: var(--blue);
     }
 
     .btn-mode.active-manual {
-      background: rgba(245, 158, 11, 0.2);
+      background: var(--amber-soft);
       color: var(--amber);
       border-color: var(--amber);
     }
 
     .btn-open {
-      background: linear-gradient(135deg, #16a34a, #22c55e);
-      color: #052e16;
-      box-shadow: 0 4px 14px rgba(34, 197, 94, 0.25);
+      background: var(--green);
+      color: #ffffff;
     }
 
     .btn-close {
-      background: linear-gradient(135deg, #b91c1c, #ef4444);
-      color: #fff;
-      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.25);
+      background: var(--red);
+      color: #ffffff;
     }
 
     /* CHART & LOG */
@@ -351,21 +358,26 @@
       list-style: none;
       max-height: 140px;
       overflow-y: auto;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
+      font-size: 13px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
 
     .log-list li {
-      padding: 6px 10px;
-      background: rgba(2, 6, 23, 0.5);
-      border-left: 3px solid var(--accent);
-      border-radius: 6px;
-      color: #cbd5e1;
+      padding: 8px 12px;
+      background: #f8fafc;
+      border-left: 3px solid var(--blue);
+      border-radius: 8px;
+      color: var(--text);
     }
-    .log-list li span.time { color: var(--muted); margin-right: 8px; }
+
+    .log-list li span.time {
+      color: var(--muted);
+      font-weight: 600;
+      margin-right: 8px;
+      font-size: 12px;
+    }
   </style>
 </head>
 <body>
@@ -374,22 +386,22 @@
       <div class="brand">
         <div class="brand-icon">💧</div>
         <div>
-          <h1>Smart Rainwater Collector</h1>
-          <p>IoT Telemetry &amp; Valve Control &bull; ESP32 MQTT</p>
+          <h1>Penampung Air Hujan Pintar</h1>
+          <p>Pantau cuaca, isi tangki, dan aliran air secara langsung</p>
         </div>
       </div>
       <div id="connStatus" class="status-pill">
         <span class="dot"></span>
-        <span id="connText">Menghubungkan Broker...</span>
+        <span id="connText">Menghubungkan...</span>
       </div>
     </header>
 
     <div class="bento">
-      <!-- LEFT: TANGKI AIR VISUAL -->
+      <!-- KIRI: ISI TANGKI -->
       <div class="card tank-panel">
         <div class="card-title" style="width:100%;">
-          <span>Level Tangki</span>
-          <span id="tankBadge" style="color:var(--muted);">WAITING</span>
+          <span>Isi Tangki Air</span>
+          <span class="badge-chip" id="tankBadge">Menunggu</span>
         </div>
 
         <div class="tank-visual">
@@ -402,50 +414,50 @@
 
         <div class="tank-meta">
           <div class="mini-stat">
-            <span>Jarak Air</span>
-            <strong id="distance">0.0 cm</strong>
+            <span>Sisa Ruang</span>
+            <strong id="distance">-- cm</strong>
           </div>
           <div class="mini-stat">
-            <span>Mode Sistem</span>
+            <span>Mode Saat Ini</span>
             <strong id="modeText">--</strong>
           </div>
         </div>
       </div>
 
-      <!-- RIGHT: METRICS + CONTROLS + CHART -->
+      <!-- KANAN: CUACA + PINTU AIR + KONTROL + GRAFIK -->
       <div class="right-col">
         <div class="metrics-row">
           <div class="card">
-            <div class="card-title">Sensor Hujan</div>
+            <div class="card-title">Kondisi Cuaca</div>
             <div class="metric-val warn" id="rainStatus">Menunggu...</div>
-            <div class="metric-sub">Nilai ADC: <span id="rainValue">-</span> / 4095</div>
+            <div class="metric-sub" id="rainSub">Menunggu pembaruan dari alat</div>
           </div>
 
           <div class="card">
-            <div class="card-title">Status Katup (MG996R)</div>
+            <div class="card-title">Aliran Pintu Air</div>
             <div class="metric-val danger" id="gateStatus">Menunggu...</div>
-            <div class="metric-sub" id="gateSub">Servo Pin 18 &bull; Stand-by</div>
+            <div class="metric-sub" id="gateSub">Status pengisian air ke tangki</div>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-title">Panel Kontrol &amp; Override Demo</div>
+          <div class="card-title">Pengaturan Pintu Air</div>
           <div class="control-grid">
             <div class="btn-group">
-              <button class="btn-mode" id="btnAuto" onclick="sendCmd('MODE_AUTO')">⚡ Mode AUTO</button>
-              <button class="btn-mode" id="btnManual" onclick="sendCmd('MODE_MANUAL')">🛠 Mode MANUAL</button>
+              <button class="btn-mode" id="btnAuto" onclick="sendCmd('MODE_AUTO')">✨ Otomatis</button>
+              <button class="btn-mode" id="btnManual" onclick="sendCmd('MODE_MANUAL')">✋ Manual</button>
             </div>
             <div class="btn-group">
-              <button class="btn-open" id="btnOpen" onclick="sendCmd('GATE_OPEN')" disabled>BUKA KERAN</button>
-              <button class="btn-close" id="btnClose" onclick="sendCmd('GATE_CLOSE')" disabled>TUTUP KERAN</button>
+              <button class="btn-open" id="btnOpen" onclick="sendCmd('GATE_OPEN')" disabled>Buka Pintu</button>
+              <button class="btn-close" id="btnClose" onclick="sendCmd('GATE_CLOSE')" disabled>Tutup Pintu</button>
             </div>
           </div>
         </div>
 
         <div class="card">
           <div class="card-title">
-            <span>Grafik Ketinggian Air (Real-Time)</span>
-            <span style="font-size:11px; color:var(--accent);">15 data terakhir</span>
+            <span>Grafik Isi Tangki</span>
+            <span class="badge-chip" style="background:var(--blue-soft); color:var(--blue);">Langsung</span>
           </div>
           <div class="chart-wrap">
             <canvas id="levelChart"></canvas>
@@ -453,9 +465,9 @@
         </div>
 
         <div class="card">
-          <div class="card-title">Log Aktivitas Sistem</div>
+          <div class="card-title">Riwayat Aktivitas</div>
           <ul class="log-list" id="logList">
-            <li><span class="time">[INIT]</span>Menunggu data pertama dari ESP32...</li>
+            <li><span class="time">Info</span>Menunggu data pertama dari perangkat...</li>
           </ul>
         </div>
       </div>
@@ -470,27 +482,27 @@
     function addLog(msg) {
       const now = new Date().toLocaleTimeString('id-ID', { hour12: false });
       const li = document.createElement('li');
-      li.innerHTML = `<span class="time">[${now}]</span>${msg}`;
+      li.innerHTML = `<span class="time">${now}</span>${msg}`;
       logList.prepend(li);
       if (logList.children.length > 20) logList.removeChild(logList.lastChild);
     }
 
-    // SETUP CHART.JS
+    // SETUP GRAFIK
     const ctx = document.getElementById('levelChart').getContext('2d');
     const levelChart = new Chart(ctx, {
       type: 'line',
       data: {
         labels: [],
         datasets: [{
-          label: 'Level Air (%)',
+          label: 'Isi Tangki (%)',
           data: [],
-          borderColor: '#38bdf8',
-          backgroundColor: 'rgba(56, 189, 248, 0.12)',
+          borderColor: '#0284c7',
+          backgroundColor: 'rgba(2, 132, 199, 0.1)',
           borderWidth: 2.5,
           fill: true,
           tension: 0.4,
           pointRadius: 3,
-          pointBackgroundColor: '#38bdf8'
+          pointBackgroundColor: '#0284c7'
         }]
       },
       options: {
@@ -500,8 +512,8 @@
         scales: {
           y: {
             min: 0, max: 100,
-            grid: { color: 'rgba(148,163,184,0.1)' },
-            ticks: { color: '#94a3b8', callback: v => v + '%' }
+            grid: { color: '#e2e8f0' },
+            ticks: { color: '#64748b', callback: v => v + '%' }
           },
           x: {
             grid: { display: false },
@@ -511,7 +523,7 @@
       }
     });
 
-    // KONEKSI MQTT WEBSOCKET
+    // KONEKSI MQTT
     const client = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
       clientId: 'web_rainwater_' + Math.random().toString(16).slice(2, 8)
     });
@@ -522,15 +534,15 @@
 
     client.on('connect', () => {
       connPill.classList.add('online');
-      connText.textContent = 'LIVE • MQTT Terhubung';
+      connText.textContent = 'Terhubung';
       client.subscribe(TOPIC_STATUS);
-      addLog('Berhasil terhubung ke broker.emqx.io');
+      addLog('Sistem sudah terhubung dan siap memantau.');
     });
 
     client.on('offline', () => {
       connPill.classList.remove('online');
-      connText.textContent = 'Terputus dari Broker';
-      addLog('Koneksi broker terputus.');
+      connText.textContent = 'Terputus';
+      addLog('Koneksi sedang terputus.');
     });
 
     client.on('message', (topic, message) => {
@@ -538,18 +550,25 @@
       try {
         const d = JSON.parse(message.toString());
 
-        // 1. Sensor Hujan
+        // 1. Kondisi Cuaca
         const rainEl = document.getElementById('rainStatus');
-        rainEl.textContent = d.isRaining ? '🌧 HUJAN' : '☀️ KERING';
-        rainEl.className = 'metric-val ' + (d.isRaining ? 'info' : 'warn');
-        document.getElementById('rainValue').textContent = d.rainValue;
+        const rainSub = document.getElementById('rainSub');
+        if (d.isRaining) {
+          rainEl.textContent = '🌧 Sedang Hujan';
+          rainEl.className = 'metric-val info';
+          rainSub.textContent = 'Air hujan terdeteksi turun';
+        } else {
+          rainEl.textContent = '☀️ Cerah / Kering';
+          rainEl.className = 'metric-val warn';
+          rainSub.textContent = 'Tidak ada hujan saat ini';
+        }
 
         if (lastRain !== null && lastRain !== d.isRaining) {
-          addLog(d.isRaining ? 'Sensor mendeteksi HUJAN turun.' : 'Cuaca kembali KERING.');
+          addLog(d.isRaining ? 'Cuaca berubah menjadi hujan.' : 'Hujan sudah reda, cuaca kembali kering.');
         }
         lastRain = d.isRaining;
 
-        // 2. Tangki Air
+        // 2. Isi Tangki Air
         document.getElementById('distance').textContent = d.distance.toFixed(1) + ' cm';
         const tankBadge = document.getElementById('tankBadge');
         let pct = 0;
@@ -558,12 +577,19 @@
           pct = Math.max(0, Math.min(100, pct));
           document.getElementById('tankPercent').textContent = pct + '%';
           document.getElementById('waterFill').style.height = pct + '%';
-          tankBadge.textContent = d.tankFull ? 'PENUH' : 'NORMAL';
-          tankBadge.style.color = d.tankFull ? 'var(--red)' : 'var(--green)';
+
+          if (d.tankFull) {
+            tankBadge.textContent = 'Penuh';
+            tankBadge.style.background = 'var(--red-soft)';
+            tankBadge.style.color = 'var(--red)';
+          } else {
+            tankBadge.textContent = 'Tersedia';
+            tankBadge.style.background = 'var(--green-soft)';
+            tankBadge.style.color = 'var(--green)';
+          }
         } else {
           document.getElementById('tankPercent').textContent = 'ERR';
-          tankBadge.textContent = 'SENSOR ERR';
-          tankBadge.style.color = 'var(--amber)';
+          tankBadge.textContent = 'Perlu Cek';
         }
 
         // Update Grafik
@@ -576,24 +602,32 @@
         }
         levelChart.update('none');
 
-        // 3. Status Keran
+        // 3. Aliran Pintu Air
         const gateEl = document.getElementById('gateStatus');
-        gateEl.textContent = d.gateOpen ? '🟢 TERBUKA' : '🔴 TERTUTUP';
-        gateEl.className = 'metric-val ' + (d.gateOpen ? 'ok' : 'danger');
+        const gateSub = document.getElementById('gateSub');
+        if (d.gateOpen) {
+          gateEl.textContent = '💧 Mengalir (Buka)';
+          gateEl.className = 'metric-val ok';
+          gateSub.textContent = 'Air sedang ditampung ke tangki';
+        } else {
+          gateEl.textContent = '⛔ Tertutup';
+          gateEl.className = 'metric-val danger';
+          gateSub.textContent = d.tankFull ? 'Ditutup karena tangki sudah penuh' : 'Aliran air sedang dihentikan';
+        }
         if (lastGate !== null && lastGate !== d.gateOpen) {
-          addLog(d.gateOpen ? 'Katup servo DIBUKA.' : 'Katup servo DITUTUP.');
+          addLog(d.gateOpen ? 'Pintu air dibuka.' : 'Pintu air ditutup.');
         }
         lastGate = d.gateOpen;
 
         // 4. Mode & Tombol
-        document.getElementById('modeText').textContent = d.autoMode ? 'AUTO' : 'MANUAL';
+        document.getElementById('modeText').textContent = d.autoMode ? 'Otomatis' : 'Manual';
         document.getElementById('btnAuto').className = 'btn-mode ' + (d.autoMode ? 'active-auto' : '');
         document.getElementById('btnManual').className = 'btn-mode ' + (!d.autoMode ? 'active-manual' : '');
         document.getElementById('btnOpen').disabled = d.autoMode;
         document.getElementById('btnClose').disabled = d.autoMode;
 
         if (lastMode !== null && lastMode !== d.autoMode) {
-          addLog(d.autoMode ? 'Mode diubah ke OTOMATIS.' : 'Mode diubah ke MANUAL.');
+          addLog(d.autoMode ? 'Mode diubah ke Otomatis.' : 'Mode diubah ke Manual.');
         }
         lastMode = d.autoMode;
 
@@ -605,7 +639,6 @@
     function sendCmd(cmd) {
       if (client.connected) {
         client.publish(TOPIC_CMD, cmd);
-        addLog('Perintah dikirim: ' + cmd);
       }
     }
   </script>
